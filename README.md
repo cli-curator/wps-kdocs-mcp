@@ -139,6 +139,7 @@ WorkBuddy 的 MCP 配置在 `~/.workbuddy/mcp.json`（Windows：`C:\Users\你\.w
 | `kdocs_list` | 列目录（根目录 / 指定文件夹，可翻页、可筛选） |
 | `kdocs_search` | 搜文件名或正文 |
 | `kdocs_read_text` | 读正文（异步，配 `kdocs_task`） |
+| `kdocs_task` | 取异步任务结果（读正文、格式转换） |
 | `kdocs_download` | 下载到本地 |
 | `kdocs_upload` | 上传本地文件 |
 | `kdocs_create` | 新建文档 / 文件夹 |
