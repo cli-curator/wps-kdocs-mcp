@@ -48,7 +48,7 @@
 
 ```bash
 # 1. 拿到代码
-git clone https://github.com/haogepan1-netizen/wps-kdocs-mcp.git
+git clone https://github.com/cli-curator/wps-kdocs-mcp.git
 cd wps-kdocs-mcp
 
 # 2. 填自己的应用凭据（去 developer.kdocs.cn 建应用后就有）
