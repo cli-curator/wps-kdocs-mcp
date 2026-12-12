@@ -1,0 +1,11 @@
+# 凭据，绝对不能进仓库
+credentials.json
+token.enc
+*.token
+.env
+
+# 运行时
+__pycache__/
+*.pyc
+*.log
+.DS_Store

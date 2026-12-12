@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kdocs": {
+      "command": "python3",
+      "args": ["/把这里换成你的绝对路径/wps-kdocs-mcp/mcp/kdocs_mcp_server.py"],
+      "env": {
+        "KDOCS_PYTHON": "python3"
+      }
+    }
+  }
+}
