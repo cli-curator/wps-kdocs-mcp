@@ -2,6 +2,8 @@
 
 **English** · [中文](README.md)
 
+![MCP handshake: initialize → tools/list, 12 tools (real output)](docs/demo.png)
+
 **Connect Kingsoft Docs / WPS Personal cloud storage to WorkBuddy.** Zero third-party dependencies, standard library only, credentials stay on your own machine.
 
 > ## ⚠️ WorkBuddy only
