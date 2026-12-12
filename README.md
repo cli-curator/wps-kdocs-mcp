@@ -3,7 +3,9 @@
 **中文** · [English](README.en.md)
 
 **把金山文档 / WPS 个人版云盘接进 WorkBuddy。**
-零第三方依赖，纯标准库，凭据只存在你自己机器上。
+零第三方依赖，纯标准库，凭据只存在你自己机器上。MCP 握手真实输出——12 个工具，中英描述可切换（`KDOCS_LANG=en`）：
+
+![MCP 握手：initialize → tools/list，12 个工具（真实输出）](docs/demo.png)
 
 > ## ⚠️ WorkBuddy 专用
 >
