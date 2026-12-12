@@ -20,7 +20,7 @@ CLI = os.environ.get("KDOCS_CLI_PY", os.path.join(HERE, "..", "scripts", "kdocs.
 PY = os.environ.get("KDOCS_PYTHON", sys.executable)
 MAX_OUT = 100_000  # 单条结果字符上限，超出截断，防止把上下文打爆
 
-SERVER_INFO = {"name": "kdocs-connector", "version": "1.2.1"}
+SERVER_INFO = {"name": "kdocs-connector", "version": "1.2.2"}
 LANG = os.environ.get("KDOCS_LANG", "zh").strip().lower()   # zh（默认）| en
 PROTOCOL = "2024-11-05"
 
