@@ -6,6 +6,8 @@ description: 金山文档（WPS 个人版 kdocs.cn）连接器。用于列出、
 # 金山文档连接器（个人版 kdocs.cn）
 
 > 版本 1.0.0 · 本文件是**给 AI 的行为规则**，人看 README 就够了。
+>
+> **仅适用于 WorkBuddy。** 本文件的格式（frontmatter 的 `name` / `description`）、安装位置（`~/.codebuddy/skills/`）、以及下面这套「未授权就停下找人」的流程，都是 WorkBuddy 的约定。其他 AI 平台不加载这个文件，也就没有这些规则——那边请不要直接套用本仓库。
 
 ## 一、先分清谁做什么
 

@@ -1,9 +1,23 @@
 # wps-kdocs-mcp
 
-**把你的金山文档 / WPS 个人版云盘，接进任何支持 MCP 的 AI 客户端。**
+**把金山文档 / WPS 个人版云盘接进 WorkBuddy。**
 零第三方依赖，纯标准库，凭据只存在你自己机器上。
 
-> 个人版 `kdocs.cn` 专用。**WPS 365 企业版**是另一套 API，不在本仓库范围。
+> ## ⚠️ WorkBuddy 专用
+>
+> **其他 AI 平台、其他 MCP 客户端一律不适用。** 这不是"没测过"，是**设计上就绑定了 WorkBuddy 的具体机制**：
+>
+> | 绑定项 | WorkBuddy 的位置 / 行为 | 换个客户端会怎样 |
+> |---|---|---|
+> | MCP 配置 | `~/.workbuddy/mcp.json` | 路径、字段、命名全不同 |
+> | 技能目录 | `~/.codebuddy/skills/kdocs-connector/` | 多数客户端根本没有"技能"这一层 |
+> | `SKILL.md` 格式 | frontmatter 的 `name` + `description` | 格式不认，规则不会被加载 |
+> | 工具清单加载时机 | 会话启动时 | 有的要重启进程，有的要手动刷新 |
+> | 首次连接 | 需手动点「信任」 | 没有这个环节，或叫别的名字 |
+>
+> **还必须用桌面客户端。** stdio MCP 要在本机起一个 Python 进程，手机端（安卓 / iOS）做不到——手机上只能看结果，装不了。
+>
+> 另外两条边界：只支持**个人版 `kdocs.cn`**；**WPS 365 企业版**是另一套 API，同样不在范围内。
 
 ---
 
@@ -55,9 +69,9 @@ python3 scripts/kdocs.py user          # 应返回你的账号信息
 
 细节和排错见 [`docs/AUTH.md`](docs/AUTH.md)。
 
-## 人：把 MCP 挂进 AI 客户端
+## 人：把 MCP 挂进 WorkBuddy
 
-复制 [`examples/mcp.json`](examples/mcp.json)，把里面的路径换成你 clone 下来的实际路径：
+WorkBuddy 的 MCP 配置在 `~/.workbuddy/mcp.json`（Windows：`C:\Users\你\.workbuddy\mcp.json`）。复制 [`examples/workbuddy-mcp.json`](examples/workbuddy-mcp.json)，把路径换成你 clone 下来的实际路径：
 
 ```json
 {
@@ -70,11 +84,14 @@ python3 scripts/kdocs.py user          # 应返回你的账号信息
 }
 ```
 
-粘到客户端的 MCP 配置里（不同客户端位置不同，WorkBuddy 是 `~/.workbuddy/mcp.json`），保存后**新开一个会话**——MCP 工具清单在会话启动时加载，改完不重启不生效。
+保存后还要两步，漏了就连不上：
 
-## 人：把技能交给 AI
+1. 回 MCP 列表点 **「信任」**——新服务不会自动启用
+2. **新开一个会话**——工具清单在会话启动时加载，改完不新开不生效
 
-把 [`skill/SKILL.md`](skill/SKILL.md) 放进客户端的技能目录（WorkBuddy 是 `~/.codebuddy/skills/kdocs-connector/SKILL.md`）。它写的是**给 AI 的行为规则**：什么时候用、什么时候必须停下来问人、什么绝对不能碰。
+## 人：把技能装进 WorkBuddy
+
+把 [`skill/SKILL.md`](skill/SKILL.md) 放到 `~/.codebuddy/skills/kdocs-connector/SKILL.md`。它写的是**给 AI 的行为规则**：什么时候用、什么时候必须停下来问人、什么绝对不能碰。
 
 不装技能也能用，AI 只是不知道边界，容易乱试。
 
