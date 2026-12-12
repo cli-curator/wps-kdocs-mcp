@@ -21,6 +21,7 @@ PY = os.environ.get("KDOCS_PYTHON", sys.executable)
 MAX_OUT = 100_000  # 单条结果字符上限，超出截断，防止把上下文打爆
 
 SERVER_INFO = {"name": "kdocs-connector", "version": "1.2.1"}
+LANG = os.environ.get("KDOCS_LANG", "zh").strip().lower()   # zh（默认）| en
 PROTOCOL = "2024-11-05"
 
 
@@ -175,6 +176,98 @@ TOOLS = [
     },
 ]
 
+# ------------------------------------------------------------ 工具描述本地化
+# TOOLS 是唯一的结构来源，这里只提供英文文案；缺项自动回退中文，不会出现空描述。
+TOOLS_EN = {
+    "kdocs_auth_status": {
+        "__": "Check authorisation state. Returns which credential items are configured, never the values. "
+              "When unauthorised, ask the **human** to complete it — never attempt to log in yourself.",
+    },
+    "kdocs_auth_url": {
+        "__": "Generate an authorisation URL. **This must be handed to the human**: send the URL verbatim, "
+              "let them click Agree in a browser, then paste back the code from the callback. An AI cannot do it for them.",
+        "scope": "Scopes, comma-separated. Default: user_basic,access_personal_files,download_personal_files",
+        "redirect_uri": "Callback URI; must match what was registered in the developer console",
+    },
+    "kdocs_list": {
+        "__": "List cloud documents. Without parent_id it lists the root; with parent_id it lists that folder.",
+        "parent_id": "Folder ID; omit for the root directory",
+        "count": "Number of items, default 50",
+        "offset": "Offset, for pagination",
+        "filter": "Folders only, or files only",
+        "flat": "Flat listing (ignore the directory hierarchy)",
+    },
+    "kdocs_search": {
+        "__": "Search cloud documents. Filenames by default; set content=true to search document text.",
+        "keyword": "Search keyword",
+        "content": "true = search document text; default searches filenames",
+        "count": "Number of results",
+    },
+    "kdocs_read_text": {
+        "__": "Read document text (plain text). Asynchronous: when it returns a task_id with status=pending, poll with kdocs_task.",
+        "file_token": "File ID",
+    },
+    "kdocs_task": {
+        "__": "Fetch an asynchronous task result (text extraction and format conversion both go through this).",
+        "task_id": "Task ID",
+    },
+    "kdocs_download": {
+        "__": "Download a cloud file to local disk; returns the saved path.",
+        "file_token": "File ID",
+        "output": "Local path (directory or filename); omit to save into the current directory",
+    },
+    "kdocs_upload": {
+        "__": "Upload a local file to the cloud drive.",
+        "file": "Absolute path of the local file",
+        "parent_id": "Target folder ID; omit for the root",
+        "parent_path": "Target path such as /work/reports; mutually exclusive with parent_id",
+    },
+    "kdocs_create": {
+        "__": "Create an empty document or a folder.",
+        "kind": "file = document, folder = folder",
+        "name": "Name; documents need an extension, e.g. report.docx",
+        "parent_id": "Parent folder ID; omit for the root",
+    },
+    "kdocs_move": {
+        "__": "Move a batch of files into a folder.",
+        "file_tokens": "List of file IDs",
+        "parent_id": "Target folder ID",
+    },
+    "kdocs_delete": {
+        "__": "Delete a file (moved to the recycle bin by default, recoverable). "
+              "force=true deletes permanently — **confirm with the human first**.",
+        "file_token": "File ID",
+        "force": "true = permanent deletion, unrecoverable",
+    },
+    "kdocs_run": {
+        "__": "Escape hatch: run any kdocs.py subcommand, for operations not covered above. "
+              "Available cmd: user / recent / info / rename / recycle / restore / convert / auth. "
+              'Pass args in CLI order, e.g. {"cmd":"convert","args":["<file_token>","pdf"]}.',
+        "cmd": "Subcommand name",
+        "args": "Array of CLI arguments (options that take a value are written --key=value)",
+    },
+}
+
+
+def localize(tools, lang):
+    """按 lang 返回工具定义。en 时替换描述文案，结构（名称/schema/必填项）完全不动。"""
+    if lang != "en":
+        return tools
+    out = []
+    for t in tools:
+        en = TOOLS_EN.get(t["name"], {})
+        t2 = json.loads(json.dumps(t))          # 深拷贝，避免污染原始 TOOLS
+        if "__" in en:
+            t2["description"] = en["__"]
+        for pname, pdesc in en.items():
+            if pname == "__":
+                continue
+            prop = t2.get("inputSchema", {}).get("properties", {}).get(pname)
+            if prop is not None:
+                prop["description"] = pdesc
+        out.append(t2)
+    return out
+
 
 # ------------------------------------------------------------------ 工具执行
 def call_tool(name, a):
@@ -289,7 +382,7 @@ def handle(req):
     elif method == "notifications/initialized":
         return
     elif method == "tools/list":
-        reply(mid, {"tools": TOOLS})
+        reply(mid, {"tools": localize(TOOLS, LANG)})
     elif method == "tools/call":
         params = req.get("params") or {}
         name = params.get("name")
